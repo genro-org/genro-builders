@@ -64,7 +64,7 @@ by what the page needs:
 
 - **no_data/** — pages that are pure structure, no pointers, no data.
 - **with_data/** — pages that bind to data via pointers (`^`/`=`,
-  datapath, presentation with `mask`/`_wdg`).
+  datapath, presentation with `_wdg`).
 - **with_logic/** — data-elements (`dataSetter`/`dataFormula`/
   `dataController`). All three compute at `create()`, once, in document
   order: the datastore is complete before the render starts.

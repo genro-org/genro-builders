@@ -61,7 +61,7 @@ in code — live in `roadmap/` at the repo root:
 
 This documentation skeleton describes the framework as it exists
 **today**: pull-based binding resolved at render time (`DAT.2`),
-data presentation (`mask`/`_wdg`, `DAT.5`), data-elements at the first
+data presentation (`_wdg`, `DAT.5`; values are never formatted), data-elements at the first
 calculation (`DAT.4`), one flat datastore owned by the builder (`BLD`),
 and components (`@component`/`@container`). The
 document is STATIC: a data change is followed by rendering again.

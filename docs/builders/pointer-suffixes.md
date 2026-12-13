@@ -14,8 +14,9 @@ pane.div(readonly='^draft:=!{}')
 The first `:` separates a `^` (reactive intent) or `=` (passive) pointer
 from its suffix. Relative, symbolic and `?attribute` paths retain their normal
 meaning. Lookup paths and `node.pointers()` exclude the suffix. `==` is not a
-Data pointer. Node text continues to use its ordinary pointer and renderer
-format/mask contract; suffixes are an attribute feature.
+Data pointer. Node text continues to use its ordinary pointer; suffixes are
+an attribute feature. The builders never format a value: `format`/`mask` are
+plain attributes for the consumer.
 
 - `:` composes text. `{}` reads the leading typed Data value; `{name}` reads
   a resolved attribute on the same Source node. Referenced attributes remain
@@ -32,8 +33,7 @@ format/mask contract; suffixes are an attribute feature.
   Both static builders return null without executing JavaScript. Authored Source,
   including the complete expression text, remains unchanged and serializable.
 - Neither templates nor expression results are interpreted a second time when
-  their resulting text begins with `^` or `=`. Ordinary Python Data masks apply
-  to bare pointers; transforms read raw typed inputs before presentation masks.
+  their resulting text begins with `^` or `=`. Transforms read raw typed inputs.
 
 ## Runtime integration
 
