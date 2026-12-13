@@ -162,7 +162,8 @@ polymorphic dispatch picks the sub-builder's `renderer_<mode>` (see
 contract `BLD.3`), and `get_subbuilder` propagates the datastore to it;
 the boundary node may carry a
 `render_tag`/`render_attributes` envelope in its `_meta` (e.g. SVG
-hosting HTML in `<foreignObject xmlns="...">`).
+hosting HTML in `<foreignObject>`; the HTML renderer puts the XHTML
+`xmlns` on the immediate child of that envelope).
 
 The marker has a second form, the **parameter reference**
 `"kwarg:attr"` (contract `BLD.2`): the grammar of the subtree is not

@@ -67,15 +67,14 @@ def test_svg_grammar_export_emits_bare_abstract_names(tmp_path: Path) -> None:
 
 def test_svg_grammar_export_includes_html_subbuilder_with_render_tag(tmp_path: Path) -> None:
     """The ``html`` sub-builder is an element whose ``_meta`` carries the
-    dialect switch and the boundary envelope (foreignObject + xmlns)."""
+    dialect switch and the boundary envelope (foreignObject). The envelope
+    has no ``render_attributes``: the XHTML namespace goes on its child."""
     data = _dump(SvgBuilder, tmp_path)
 
     meta = data["elements"]["html"]["_meta"]
     assert meta["subbuilder"] == "html"
     assert meta["render_tag"] == "foreignObject"
-    assert meta["render_attributes"] == {
-        "xmlns": "http://www.w3.org/1999/xhtml",
-    }
+    assert "render_attributes" not in meta
 
 
 def test_parameter_reference_subbuilder_exports_verbatim() -> None:

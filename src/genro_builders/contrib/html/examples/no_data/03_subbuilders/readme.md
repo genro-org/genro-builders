@@ -25,8 +25,9 @@ card.p("HTML rendered inside an SVG.")
 ```
 
 `s2.html(...)` re-enters HTML inside the SVG. The framework wraps the
-HTML subtree in `<foreignObject>` (with the xhtml namespace) at render
-time — the user only writes `html`.
+HTML subtree in `<foreignObject>` at render time — the user only writes
+`html`. The `<foreignObject>` stays in the SVG namespace; its immediate
+HTML child gets the XHTML namespace.
 
 ## Output
 
