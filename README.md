@@ -1,6 +1,6 @@
 # genro-builders
 
-Current release: **0.31.0**.
+Current release: **0.32.0**.
 
 Builder system for [genro-bag](https://github.com/genropy/genro-bag) —
 domain-specific grammars, rendering, and runtime data binding via

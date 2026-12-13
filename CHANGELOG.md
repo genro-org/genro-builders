@@ -6,6 +6,39 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-13
+
+### Removed
+
+- BREAKING: the builders never format a value (#72). A `mask` on a data node
+  no longer changes the rendered value: `mask="€ %s"` on the data of
+  `price=1234.5` gives `1234.5`, not `€ 1234.5`. On the Source node, `format`,
+  `mask`, `locale`, `places` and `dtype` are plain attributes, written as they
+  are. To upgrade, format the value in the application that consumes the
+  output.
+
+### Changed
+
+- The SVG `html` sub-builder keeps `<foreignObject>` in the SVG namespace. The
+  XHTML `xmlns` goes on the immediate HTML child of `<foreignObject>`, as its
+  first attribute (#66). The SVG grammar export has no `render_attributes` on
+  `html`.
+- An explicit `style` string is the first seed of the CSS: CSS kwargs win on a
+  collision, wherever `style` is in the kwargs. The `style` declarations come
+  before the kwarg declarations (#68).
+- Genro CSS macros write into `style` in a fixed order: `rounded`,
+  `gradient`, `shadow`, `transform`, `transition`, `zoom`, `filter` (#68).
+
+### Fixed
+
+- A `style` string with a `;` inside quotes, brackets or a `/* */` comment
+  (for example `url('a;b')`) no longer raises (#68).
+- SVG writes `xmlns_<prefix>` as `xmlns:<prefix>` (#68).
+- A `==` value no longer gets a `data-*-pointer` attribute with
+  `include_datapath` (#68).
+- SVG `metadata`, `feDiffuseLighting` and `feSpecularLighting` keep their
+  content: they are no longer written in the self-closing form (#70).
+
 ## [0.31.0] - 2026-11-22
 
 ### Changed
