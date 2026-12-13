@@ -6,9 +6,10 @@ It declares Genro-specific additions:
 
 - ``html`` as a user-facing entry point that re-enters the HTML
   dialect. At render time the framework wraps the HTML subtree in
-  ``<foreignObject xmlns="http://www.w3.org/1999/xhtml">`` so the
-  output satisfies the SVG embedding rule, while the source bag
-  keeps the natural name ``html``.
+  ``<foreignObject>``, which stays in the SVG namespace. The HTML
+  renderer puts ``xmlns="http://www.w3.org/1999/xhtml"`` on the
+  immediate child of the envelope. The source bag keeps the natural
+  name ``html``.
 
 The W3C ``foreignObject`` element is left as a plain ``@element``
 on ``SvgElements`` for users who want to author the envelope by
@@ -27,7 +28,6 @@ class SvgExtensions:
         _meta={
             "subbuilder": "html",
             "render_tag": "foreignObject",
-            "render_attributes": {"xmlns": "http://www.w3.org/1999/xhtml"},
         },
     )
     def html(self, **kwargs):
@@ -35,7 +35,8 @@ class SvgExtensions:
 
         A sub-builder element: ``_meta['subbuilder']`` switches the active
         dialect to HTML from this node down. The source tag ``html`` is
-        rendered as ``_meta['render_tag']`` (``<foreignObject>``) carrying
-        ``_meta['render_attributes']`` (the XHTML namespace), required for
-        the document to be XML well-formed at the SVG/HTML boundary.
+        rendered as ``_meta['render_tag']`` (``<foreignObject>``), in the
+        SVG namespace. The HTML renderer gives the immediate child of the
+        envelope the XHTML namespace, so the HTML subtree is in the XHTML
+        namespace when the document is parsed as XML.
         """

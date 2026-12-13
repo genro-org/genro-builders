@@ -41,8 +41,9 @@ svg.rect(stroke_width=2, fill_opacity=0.5)
 
 Sub-builder polymorphism: a `<svg>` tree can host HTML via
 `svg.html(...)`. The renderer wraps the HTML subtree in
-`<foreignObject xmlns="http://www.w3.org/1999/xhtml">` automatically,
-so the SVG remains well-formed.
+`<foreignObject>` automatically. The `<foreignObject>` stays in the
+SVG namespace. Its immediate HTML child gets
+`xmlns="http://www.w3.org/1999/xhtml"`.
 
 ```python
 class Badge(SvgBuilder):

@@ -53,6 +53,9 @@ _VOID_TAGS = frozenset({
 #: or ``&&`` in JavaScript must survive unchanged.
 _RAW_TEXT_TAGS = frozenset({"style", "script"})
 
+#: Namespace of the immediate child of a ``subbuilder="html"`` node.
+_XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
+
 #: Native HTML boolean attributes: per the spec they are true by
 #: PRESENCE — any value, "false" included, means true; false is the
 #: absence of the attribute. ``True`` emits the bare attribute,
@@ -136,7 +139,14 @@ class HtmlRenderer(RendererBase):
         - ``include_datapath`` emits, next to each pointer-bound
           attribute, a ``data-<name>-pointer`` carrying its absolute
           datapath — the hook client-side code uses to write back.
+        - The immediate child of a ``subbuilder='html'`` node (the
+          ``<foreignObject>`` of the SVG ``html`` element) gets the XHTML
+          ``xmlns`` as its first attribute. The envelope stays in the SVG
+          namespace; the HTML subtree starts in the XHTML namespace.
         """
+        parent = node.parent_node
+        if parent is not None and parent._get_meta("subbuilder") == "html":
+            runtime_attrs = {"xmlns": _XHTML_NAMESPACE, **runtime_attrs}
         attrs = self._format_attrs(runtime_attrs)
         if include_datapath:
             attrs += self._auto_id_attr(node, runtime_attrs)
