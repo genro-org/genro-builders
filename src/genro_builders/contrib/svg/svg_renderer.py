@@ -40,14 +40,19 @@ _KEBAB_ATTRS = frozenset({
     "word_spacing", "writing_mode",
 })
 
+#: Elements rendered in the self-closing form ``<tag ... />``. The
+#: renderer writes no content for them, so the list has only elements
+#: with no children (``sub_tags=""`` in the grammar) and no text
+#: content. ``metadata``, ``title`` and ``desc`` hold text;
+#: ``feDiffuseLighting`` and ``feSpecularLighting`` hold a light source.
 _VOID_TAGS = frozenset({
     "animate", "animateMotion", "animateTransform", "circle",
     "ellipse", "feBlend", "feColorMatrix", "feComposite",
-    "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap",
+    "feConvolveMatrix", "feDisplacementMap",
     "feDistantLight", "feDropShadow", "feFlood", "feGaussianBlur",
     "feImage", "feMergeNode", "feMorphology", "feOffset",
-    "fePointLight", "feSpecularLighting", "feSpotLight", "feTile",
-    "feTurbulence", "image", "line", "metadata", "path", "polygon",
+    "fePointLight", "feSpotLight", "feTile",
+    "feTurbulence", "image", "line", "path", "polygon",
     "polyline", "rect", "set", "stop", "use",
 })
 
