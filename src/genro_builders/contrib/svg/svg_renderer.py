@@ -107,6 +107,11 @@ class SvgRenderer(RendererBase):
             name = raw_name
             if name in _KEBAB_ATTRS:
                 name = name.replace("_", "-")
+            elif name.startswith("xmlns_"):
+                # ``xmlns_<prefix>`` is the author form of a namespace
+                # declaration, as in ``XmlRenderer``: it surfaces as
+                # ``xmlns:<prefix>``.
+                name = "xmlns:" + name[len("xmlns_"):]
             if value is True:
                 rendered = "true"
             elif value is False:

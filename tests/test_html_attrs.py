@@ -9,6 +9,12 @@ when the value comes from data.
 """
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+
+import pytest
+
 from genro_builders.contrib.html import HtmlBuilder
 
 
@@ -66,3 +72,78 @@ def test_boolean_attr_reactive_pointer_decides_presence():
 def test_non_native_flags_keep_js_literals():
     out = _render(lambda root: root.div("x", data_loaded=False))
     assert 'data_loaded="false"' in out
+
+
+def test_css_kwarg_wins_over_style_string_wherever_style_is():
+    out = _render(
+        lambda root: root.div("x", width="10px", style="width: 5px; color: red"),
+    )
+    assert 'style="width: 10px; color: red"' in out
+
+
+def test_style_string_declarations_come_first():
+    out = _render(lambda root: root.div("x", color="blue", style="width: 5px"))
+    assert 'style="width: 5px; color: blue"' in out
+
+
+def test_style_string_keeps_a_semicolon_in_quotes():
+    out = _render(
+        lambda root: root.div("x", style="background: url('a;b'); color: red"),
+    )
+    assert "style=\"background: url('a;b'); color: red\"" in out
+
+
+def test_style_string_keeps_a_semicolon_in_brackets_and_comments():
+    out = _render(
+        lambda root: root.div(
+            "x", style="background: url(a;b); /* c; d */ color: red",
+        ),
+    )
+    assert 'style="background: url(a;b); /* c; d */ color: red"' in out
+
+
+def test_style_string_entry_without_colon_raises():
+    with pytest.raises(ValueError, match="malformed style declaration"):
+        _render(lambda root: root.div("x", style="color: red; bad"))
+
+
+_MACRO_PAGE = """
+from genro_builders.contrib.html import HtmlBuilder
+
+class Page(HtmlBuilder):
+    def main(self, root):
+        root.div("x", zoom=2, filter="blur(1px)", transition="all 1s",
+                 transform="rotate(5deg)", shadow="1px 1px 2px black",
+                 gradient="red,blue", rounded=4)
+
+page = Page()
+page.create()
+print(page.render(target=False))
+"""
+
+
+def test_macro_order_is_the_same_in_each_process():
+    outputs = set()
+    for seed in ("1", "2", "3"):
+        env = {**os.environ, "PYTHONHASHSEED": seed}
+        result = subprocess.run(
+            [sys.executable, "-c", _MACRO_PAGE],
+            capture_output=True, text=True, check=True, env=env,
+        )
+        outputs.add(result.stdout)
+    assert len(outputs) == 1
+    style = outputs.pop()
+    # Order of _GENRO_MACRO_NAMES: rounded, gradient, shadow, ...
+    assert style.index("radius") < style.index("box-shadow") < style.index("zoom")
+
+
+def test_double_equal_value_gets_no_datapath_attr():
+    class Page(HtmlBuilder):
+        def main(self, root) -> None:
+            root.div("x", title="==foo", alt="^v")
+
+    page = Page()
+    page.create()
+    out = page.render(target=False, include_datapath=True)
+    assert 'data-alt-pointer="v"' in out
+    assert "data-title-pointer" not in out

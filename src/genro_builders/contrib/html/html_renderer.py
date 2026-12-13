@@ -91,11 +91,13 @@ _STYLE_ROOTS = frozenset({
 
 #: Genro-style macros. Each maps to a method
 #: ``_macro_<name>(value, sub_kwargs)`` that returns a dict of CSS
-#: properties (kebab-case, with units already applied).
-_GENRO_MACRO_NAMES = frozenset({
+#: properties (kebab-case, with units already applied). A tuple, not a
+#: set: the macros write into ``style`` in this order, the same in each
+#: process.
+_GENRO_MACRO_NAMES = (
     "rounded", "gradient", "shadow",
     "transform", "transition", "zoom", "filter",
-})
+)
 
 
 class HtmlRenderer(RendererBase):
@@ -232,15 +234,14 @@ class HtmlRenderer(RendererBase):
         attributes (explicit ``style``, ``style_<prop>`` escapes, Genro
         macros, CSS roots). Returns the joined declaration string ("" if
         none)."""
-        css: dict[str, str] = {}
+        # Seed the explicit ``style="..."`` first: CSS kwargs always win
+        # on a collision, wherever ``style`` is in the kwargs.
+        css: dict[str, str] = _parse_style_string(attrs.get("style"))
         macro_value: dict[str, Any] = {}
         macro_subs: dict[str, dict[str, Any]] = {}
 
         for raw_name, value in attrs.items():
-            # Explicit ``style="..."`` is parsed and seeded into css;
-            # kwarg CSS will overwrite collisions later.
             if raw_name == "style":
-                css.update(_parse_style_string(value))
                 continue
 
             # ``style_<prop>`` escape: literal CSS, strip prefix.
@@ -333,7 +334,7 @@ class HtmlRenderer(RendererBase):
         """
         parts: list[str] = []
         for raw_name, value in node.attr.items():
-            if not (isinstance(value, str) and value and value[0] in ("^", "=")):
+            if node.pointer_type(value) is None:
                 continue
             html_name = self.adapt(raw_name)
             path = node.abs_datapath(value)
@@ -528,16 +529,54 @@ def _is_style_attr(name: str) -> bool:
 def _parse_style_string(value: Any) -> dict[str, str]:
     """Parse a ``style="key: value; key: value"`` literal into a dict.
 
-    Empty/blank entries (e.g. from a trailing ``;``) are skipped; an
-    entry without ``:`` is malformed CSS and raises. Whitespace is
+    A ``;`` separates two declarations only outside quotes, brackets and
+    ``/* */`` comments, and not after a backslash: ``url('a;b')`` is one
+    value. Empty/blank entries (e.g. from a trailing ``;``) are skipped;
+    an entry without ``:`` is malformed CSS and raises. Whitespace is
     stripped. Properties seen multiple times: last one wins (rare in
     practice).
     """
     result: dict[str, str] = {}
     if not value:
         return result
-    for entry in str(value).split(";"):
-        entry = entry.strip()
+    declarations: list[str] = []
+    start = 0
+    quote: str | None = None
+    escaped = False
+    comment = False
+    depth = 0
+    text = str(value)
+    index = 0
+    while index < len(text):
+        char = text[index]
+        next_char = text[index + 1:index + 2]
+        if comment:
+            if char == "*" and next_char == "/":
+                comment = False
+                index += 1
+        elif escaped:
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        elif quote:
+            if char == quote:
+                quote = None
+        elif char in ('"', "'"):
+            quote = char
+        elif char == "/" and next_char == "*":
+            comment = True
+            index += 1
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}" and depth > 0:
+            depth -= 1
+        elif char == ";" and depth == 0:
+            declarations.append(text[start:index])
+            start = index + 1
+        index += 1
+    declarations.append(text[start:])
+    for raw in declarations:
+        entry = raw.strip()
         if not entry:
             continue
         if ":" not in entry:
