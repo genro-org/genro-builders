@@ -813,13 +813,13 @@ class BuilderBase(
         ``:`` composes text; ``:=`` is inert in static Python output. Ordinary
         ``${name}`` text stays literal. References retain their own attributes.
         A fresh graph is built each time; Source and Data are never rewritten.
-        Data masks still apply to ordinary pointers, after suffixes have read
-        the raw typed inputs. Resolvers supply values without a second lookup.
+        Values are never formatted: ``format``/``mask`` attributes are plain
+        attributes for the consumer. Resolvers supply values without a
+        second lookup.
         """
         node.builder._validate_custom_types(node)
         is_data_element = bool(node._get_meta("data_element"))
         current: dict[Any, Any] = {}
-        presented: dict[Any, Any] = {}
         carried: dict[str, Any] = {}
         items = node.runtime_to_evaluate()
         projected = set(items)
@@ -843,14 +843,11 @@ class BuilderBase(
             abs_path = node.abs_datapath(pointer)
             value = self.data.get_item(abs_path)
             current[k] = value
-            if not is_data_element and "?" not in abs_path and not transform:
+            if k is None and not is_data_element and "?" not in abs_path and not transform:
                 data_node = self.data.get_node(abs_path)
                 if data_node is not None:
-                    presented[k] = self._present_value(data_node, value)
-                    if k is None:
-                        carried.update(data_node.attr.get("_wdg") or {})
+                    carried.update(data_node.attr.get("_wdg") or {})
         resolved = resolve_pointer_items(items, current)
-        resolved.update(presented)
         resolved = {key: value for key, value in resolved.items() if key in projected}
         runtime_value: Any = resolved.pop(None)
         # ``_wdg`` attributes carried by the datum override the recipe's:
@@ -943,21 +940,6 @@ class BuilderBase(
             opts = {**effective_target.render_opts, **opts}
         result = self.materialize(mode, **opts)
         return renderer.finalize(result, effective_target, **opts)
-
-    def _present_value(self, data_node: Any, value: Any) -> Any:
-        """Apply the datum's presentation mask.
-
-        The datum knows how to present itself: ``mask`` is a %-format
-        whose single argument is the value — ``%s`` wraps (``"%s°"``),
-        a numeric directive fixes the shape (``"%.2f"``, ``"€ %.2f"``;
-        legacy gnrformatter vocabulary). Bags and missing values pass
-        raw; a mask/value mismatch raises — the datum declared a
-        presentation it cannot honour.
-        """
-        mask = data_node.attr.get("mask")
-        if mask and value is not None and not isinstance(value, Bag):
-            return str(mask) % value
-        return value
 
     def _get_target(self, target: Any, renderer: Any) -> Any:
         """Resolve the render target for a render call.

@@ -553,18 +553,22 @@ breadth-first, anti-loop, ondate multiple — appartiene al motore reattivo
 e non vive più in Python: la vecchia "fetta 2" non è rinviata, è
 **ricollocata** (`RX.5`).
 
-### DAT.5 — Presentazione lato dati: `mask` e `_wdg`
+### DAT.5 — Presentazione lato dati: `_wdg`
 
-Il dato sa presentarsi. Sul **nodo dati** (non sulla ricetta):
+Sul **nodo dati** (non sulla ricetta):
 
-- `mask` — maschera col vocabolario legacy di gnrformatter (`%s` = il
-  valore), applicata al valore risolto;
 - `_wdg` — dict di attributi-eccezione che **viaggiano col dato** e si
   depositano sul nodo lettore, **vincendo** sulla ricetta (l'eccezione
   batte il default statico). Solo letture di valore.
 
 Solo presentazione: mai sui binding delle formule (vogliono il dato
 crudo), mai sulle letture `?attr`, mai su valori Bag.
+
+The builders never format a value (amendment 2026-12-13, issue #72).
+The data is only the value; it can come from a database read. On the
+Source node, `format`, `mask`, `locale`, `places` and `dtype` are plain
+attributes. The consumer (for example Gramlot) reads them and formats
+the value. A `mask` on the data node has no effect on the render.
 
 ### DAT.6 — Template inputs consumati
 
@@ -942,8 +946,8 @@ Chiuse (per memoria):
 - **Registrazione alla lettura** (niente walk a priori; invariante del
   primo render) (`DAT.2`).
 - **Template inputs per consumo** (non per prefisso) (`DAT.6`).
-- **Presentazione lato dati** col vocabolario legacy: `mask`/`_wdg`,
-  l'eccezione batte il default (`DAT.5`).
+- **Presentazione lato dati** con `_wdg`, l'eccezione batte il default;
+  nessuna formattazione dei valori (`DAT.5`).
 - **Render in due passi**: `materialize` cammina e conserva in
   `materialized[mode]`, `finalize` consegna; `render` li compone
   (`PAG.4`).

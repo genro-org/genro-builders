@@ -11,6 +11,21 @@ consolidato nel v0.8.0); ciascun header archiviato conserva il proprio
 
 ---
 
+## Amendment v0.9.0 — 2026-12-13 (`DAT.5`: the builders never format a value)
+
+Issue #72, owner decision of 2026-12-13. The data `mask` is removed: the
+builders do not apply it to the resolved value. `_present_value` is
+removed. On the Source node, `format`, `mask`, `locale`, `places` and
+`dtype` are plain attributes; the consumer formats the value. `_wdg`
+does not change.
+
+**Why.** The builders are minimal and serve any hierarchy. The data is
+only the value and can come from a database read. Format and mask live
+in the Source, and the application that knows the display formats the
+value.
+
+---
+
 ## Emendamento v0.9.0 — 2026-09-29 (`HND`: il datastore ha una radice stabile)
 
 Issue #37, decisione del 2026-09-29. Il datastore torna ad avere un

@@ -210,7 +210,7 @@ Already implemented:
 
 - **Pull-based binding** — `^pointer` / `=pointer` / explicit `:` suffixes resolved
   at render time, with read-time pointer registration (`DAT.2`); data
-  presentation via `mask`/`_wdg` (`DAT.5`); named inputs remain independently projected. See [migration](pointer-suffixes.md).
+  presentation via `_wdg` (`DAT.5`); values are never formatted; named inputs remain independently projected. See [migration](pointer-suffixes.md).
 - **Data-elements** — `dataSetter`, `dataFormula`, `dataController`
   (plain `@element` marked as data). All three compute during `create()`,
   once, in document order: see [Decorators](decorators.md).

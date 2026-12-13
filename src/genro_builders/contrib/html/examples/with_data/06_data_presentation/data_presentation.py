@@ -1,5 +1,5 @@
 # Copyright 2025 Softwell S.r.l. - SPDX-License-Identifier: Apache-2.0
-"""06 — Data presentation: the datum knows how to present itself. See readme.md."""
+"""06 — Data presentation: attributes that travel with the datum. See readme.md."""
 from __future__ import annotations
 
 from genro_builders.contrib.html import HtmlBuilder
@@ -7,11 +7,9 @@ from genro_builders.contrib.html import HtmlBuilder
 
 class CustomPage(HtmlBuilder):
     def setup(self, data):
-        # mask: how the value is written wherever it is rendered
-        # (legacy gnrformatter vocabulary: %s is the value).
-        data.set_item("temperature", 39.2, mask="%s°", _wdg={"color": "red"})
         # _wdg: exception attributes that travel WITH the datum and win
         # over the recipe's static defaults (an alarm color).
+        data.set_item("temperature", 39.2, _wdg={"color": "red"})
         data.set_item("box_width", 120)
 
     def main(self, root):
